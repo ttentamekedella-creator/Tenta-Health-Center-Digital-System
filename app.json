@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Tenta Health Center",
+    "slug": "tenta-health-center",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.tenta.healthcenter",
+      "versionCode": 1
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
