@@ -18,6 +18,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -28,21 +29,24 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Align Expo dependencies
+        run: npx expo install --fix
+
+      - name: Validate Expo configuration
+        run: npx expo config --type public
+
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      - name: Fix Gradle and Kotlin compatibility
+      - name: Configure Gradle
         run: |
-          sed -i 's/gradle-[0-9.]*-bin.zip/gradle-9.2.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
           echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" >> android/gradle.properties
-          cat android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew --stop
           ./gradlew clean
           ./gradlew assembleRelease --stacktrace
 
