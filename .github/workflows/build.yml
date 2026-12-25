@@ -31,11 +31,20 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --clean --no-install
 
+      - name: Fix Gradle and Kotlin compatibility
+        run: |
+          sed -i 's/gradle-[0-9.]*-bin.zip/gradle-9.2.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" >> android/gradle.properties
+          cat android/gradle/wrapper/gradle-wrapper.properties
+
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew --stop
+          ./gradlew clean
+          ./gradlew assembleRelease --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
